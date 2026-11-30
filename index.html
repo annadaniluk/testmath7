@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Геометрія 7 клас: Елементи трикутника та рівнобедрений трикутник</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for celebratory finish -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 45%, #ec4899 100%);
+            min-height: 100vh;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Nunito', sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.35);
+        }
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px -3px rgba(79, 70, 229, 0.2);
+        }
+        .match-item {
+            transition: all 0.2s ease;
+        }
+        @keyframes pulse-gentle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        .animate-pulse-gentle {
+            animation: pulse-gentle 2.5s infinite ease-in-out;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-200 selection:text-indigo-900 flex flex-col justify-between">
+
+    <!-- ВЕРХНЯ НАВІГАЦІЙНА ПАНЕЛЬ -->
+    <header class="w-full max-w-4xl mx-auto px-4 pt-4 pb-2">
+        <div class="glass-card rounded-2xl p-3 sm:px-6 sm:py-4 flex flex-wrap items-center justify-between gap-3 border border-white/40">
+            <!-- Лого та назва -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-500 flex items-center justify-center text-white shadow-md">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                        <polygon points="12 3 22 20 2 20"></polygon>
+                        <line x1="12" y1="3" x2="12" y2="20" stroke-dasharray="2 2"></line>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 block">Геометрія • 7 клас</span>
+                    <h1 class="text-base sm:text-lg font-extrabold text-slate-800 leading-tight">Трикутники та їх елементи</h1>
+                </div>
+            </div>
+
+            <!-- Прогрес та кнопки -->
+            <div class="flex items-center gap-2 sm:gap-4 ml-auto sm:ml-0">
+                <!-- Лічильник балів -->
+                <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl text-amber-700 font-bold text-sm shadow-sm" title="Зароблені зірочки">
+                    <svg class="w-4 h-4 text-amber-500 fill-amber-400" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                    </svg>
+                    <span id="score-display">0</span>
+                </div>
+
+                <!-- Кнопка Шпаргалка -->
+                <button onclick="toggleCheatsheet(true)" class="flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-xl font-bold text-sm transition cursor-pointer shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                    <span>Шпаргалка</span>
+                </button>
+            </div>
+
+            <!-- Прогрес-бар на всю ширину знизу шапки -->
+            <div id="progress-wrapper" class="w-full hidden pt-1">
+                <div class="flex justify-between text-xs font-bold text-slate-500 mb-1">
+                    <span id="question-counter-text">Завдання 1 з 15</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ОСНОВНИЙ КОНТЕЙНЕР -->
+    <main class="w-full max-w-4xl mx-auto px-4 py-4 flex-grow flex items-center justify-center">
+
+        <!-- 1. СТАРТОВИЙ ЕКРАН -->
+        <section id="start-screen" class="glass-card rounded-3xl p-6 sm:p-10 w-full text-center border border-white/50">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-100 text-purple-700 font-bold text-xs sm:text-sm mb-4">
+                <span>✨ Інтерактивний тренажер • Середній рівень</span>
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mb-4 leading-tight">
+                Підкори світ трикутників! 📐
+            </h2>
+            <p class="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto mb-8 leading-relaxed">
+                Перевір та закріпи свої знання з теми <strong>«Бісектриса, медіана, висота та рівнобедрений трикутник»</strong>. На тебе чекають <strong>15 цікавих завдань</strong> із наочними кресленнями, інтерактивними парами та оцінкою за 12-бальною шкалою!
+            </p>
+
+            <!-- Картки з типами завдань -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto mb-8 text-left">
+                <div class="bg-indigo-50/80 border border-indigo-100 p-4 rounded-2xl">
+                    <div class="text-2xl mb-1">📐</div>
+                    <h3 class="font-bold text-slate-800 text-sm">Наочні креслення</h3>
+                    <p class="text-xs text-slate-600 mt-1">Аналізуй позначки рівних кутів, відрізків та прямих кутів на малюнках.</p>
+                </div>
+                <div class="bg-pink-50/80 border border-pink-100 p-4 rounded-2xl">
+                    <div class="text-2xl mb-1">🔗</div>
+                    <h3 class="font-bold text-slate-800 text-sm">Різні механіки</h3>
+                    <p class="text-xs text-slate-600 mt-1">Тести, об'єднання пар, числові задачі та вибір кількох тверджень.</p>
+                </div>
+                <div class="bg-amber-50/80 border border-amber-100 p-4 rounded-2xl">
+                    <div class="text-2xl mb-1">🎓</div>
+                    <h3 class="font-bold text-slate-800 text-sm">Шкільна оцінка</h3>
+                    <p class="text-xs text-slate-600 mt-1">Отримай розбір кожної задачі та підсумковий бал від 1 до 12.</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button onclick="startQuiz()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold text-lg shadow-lg shadow-indigo-500/30 transition transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer animate-pulse-gentle">
+                    🚀 Розпочати тестування
+                </button>
+                <button onclick="toggleCheatsheet(true)" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 font-bold text-base transition cursor-pointer">
+                    📖 Повторити правила
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. ЕКРАН ЗАВДАННЯ -->
+        <section id="quiz-screen" class="glass-card rounded-3xl p-5 sm:p-8 w-full hidden border border-white/50">
+            <!-- Бейдж типу завдання та теми -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <span id="q-type-badge" class="px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wide bg-indigo-100 text-indigo-700">
+                    Вибір відповіді
+                </span>
+                <span id="q-topic-badge" class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-xl">
+                    Тема: Елементи трикутника
+                </span>
+            </div>
+
+            <!-- Текст запитання -->
+            <h2 id="q-text" class="text-lg sm:text-2xl font-extrabold text-slate-900 mb-5 leading-snug">
+                Текст запитання завантажується...
+            </h2>
+
+            <!-- Контейнер для креслення (SVG) + зони відповіді -->
+            <div id="q-layout" class="grid grid-cols-1 gap-6 items-center">
+                <!-- Блок із SVG ілюстрацією -->
+                <div id="svg-container" class="hidden flex justify-center items-center bg-slate-50/90 border-2 border-slate-200/80 rounded-2xl p-4 shadow-inner">
+                    <!-- SVG вставляється динамічно -->
+                </div>
+
+                <!-- Інтерактивна зона відповіді -->
+                <div id="interaction-area" class="w-full">
+                    <!-- Варіанти відповідей / інпут / пари вставляються динамічно -->
+                </div>
+            </div>
+
+            <!-- Кнопка перевірки (для числових, мультивибору та пар) -->
+            <div id="action-bar" class="mt-6 flex justify-end">
+                <button id="check-btn" onclick="checkCurrentAnswer()" class="hidden w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-base shadow-md transition cursor-pointer">
+                    Перевірити відповідь ✓
+                </button>
+            </div>
+
+            <!-- Блок зворотного зв'язку та пояснення -->
+            <div id="feedback-box" class="hidden mt-6 rounded-2xl p-4 sm:p-5 border-2 transition-all">
+                <div class="flex items-start gap-3">
+                    <div id="feedback-icon" class="text-2xl flex-shrink-0 mt-0.5">✅</div>
+                    <div class="flex-grow">
+                        <h3 id="feedback-title" class="font-extrabold text-base sm:text-lg mb-1">Правильно!</h3>
+                        <p id="feedback-explanation" class="text-sm sm:text-base text-slate-700 leading-relaxed"></p>
+                    </div>
+                </div>
+                <div class="mt-4 flex justify-end">
+                    <button id="next-btn" onclick="nextQuestion()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer shadow-md">
+                        <span>Наступне завдання</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. ФІНАЛЬНИЙ ЕКРАН РЕЗУЛЬТАТІВ -->
+        <section id="result-screen" class="glass-card rounded-3xl p-6 sm:p-10 w-full hidden text-center border border-white/50">
+            <div id="result-emoji" class="text-5xl sm:text-6xl mb-3">🏆</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">Тестування завершено!</h2>
+            <p id="result-subtitle" class="text-slate-600 text-base mb-6">Чудова робота! Ось твої результати:</p>
+
+            <!-- Картки результатів -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto mb-8">
+                <div class="bg-gradient-to-br from-indigo-500 to-purple-600 text-white p-5 rounded-2xl shadow-lg">
+                    <span class="text-xs uppercase font-bold tracking-wider opacity-85 block mb-1">Оцінка (12-бальна)</span>
+                    <div class="text-4xl sm:text-5xl font-black" id="final-grade">12</div>
+                    <span class="text-xs opacity-90 mt-1 block" id="grade-label">Високий рівень</span>
+                </div>
+                <div class="bg-emerald-50 border-2 border-emerald-200 p-5 rounded-2xl flex flex-col justify-center">
+                    <span class="text-xs uppercase font-bold tracking-wider text-emerald-700 block mb-1">Правильних відповідей</span>
+                    <div class="text-3xl sm:text-4xl font-black text-emerald-600"><span id="final-correct">15</span> / 15</div>
+                    <span class="text-xs text-emerald-600/80 mt-1 block" id="final-percent">100% точності</span>
+                </div>
+                <div class="bg-amber-50 border-2 border-amber-200 p-5 rounded-2xl flex flex-col justify-center">
+                    <span class="text-xs uppercase font-bold tracking-wider text-amber-700 block mb-1">Зібрано зірочок</span>
+                    <div class="text-3xl sm:text-4xl font-black text-amber-500">⭐ <span id="final-stars">15</span></div>
+                    <span class="text-xs text-amber-700/80 mt-1 block">Бонус за старанність</span>
+                </div>
+            </div>
+
+            <!-- Рекомендації щодо повторення тем -->
+            <div id="review-topics-box" class="max-w-2xl mx-auto bg-slate-50 border border-slate-200 rounded-2xl p-5 mb-8 text-left">
+                <h3 class="font-extrabold text-slate-800 text-base mb-2 flex items-center gap-2">
+                    <span>📊</span> Аналіз твоїх знань:
+                </h3>
+                <div id="review-topics-content" class="text-sm text-slate-700 space-y-2">
+                    <!-- Заповнюється динамічно -->
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button onclick="restartQuiz()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold text-base shadow-lg transition cursor-pointer">
+                    🔄 Пройти тест ще раз
+                </button>
+                <button onclick="toggleCheatsheet(true)" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 font-bold text-base transition cursor-pointer">
+                    📖 Відкрити шпаргалку
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ПІДВАЛ -->
+    <footer class="w-full max-w-4xl mx-auto px-4 py-3 text-center text-white/80 text-xs">
+        Інтерактивний тренажер з геометрії для 7 класу • Навчайся із задоволенням ✨
+    </footer>
+
+    <!-- МОДАЛЬНЕ ВІКНО: ШПАРГАЛКА З ПРАВИЛАМИ -->
+    <div id="cheatsheet-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden border border-slate-100">
+            <!-- Шапка модального вікна -->
+            <div class="px-6 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📖</span>
+                    <h3 class="text-lg sm:text-xl font-extrabold">Шпаргалка: Елементи та рівнобедрений трикутник</h3>
+                </div>
+                <button onclick="toggleCheatsheet(false)" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white font-bold transition cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Контент шпаргалки -->
+            <div class="p-6 overflow-y-auto space-y-6 text-slate-700">
+                <!-- 3 основні лінії -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- Медіана -->
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 flex flex-col items-center text-center">
+                        <svg viewBox="0 0 140 110" class="w-32 h-24 mb-2">
+                            <polygon points="70,12 18,95 122,95" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+                            <line x1="70" y1="12" x2="70" y2="95" stroke="#dc2626" stroke-width="2.5"/>
+                            <!-- Штрихи рівних відрізків -->
+                            <line x1="42" y1="90" x2="46" y2="100" stroke="#059669" stroke-width="2"/>
+                            <line x1="94" y1="90" x2="98" y2="100" stroke="#059669" stroke-width="2"/>
+                            <text x="66" y="10" font-size="11" font-weight="bold" fill="#1e293b">B</text>
+                            <text x="8" y="102" font-size="11" font-weight="bold" fill="#1e293b">A</text>
+                            <text x="125" y="102" font-size="11" font-weight="bold" fill="#1e293b">C</text>
+                            <text x="66" y="107" font-size="11" font-weight="bold" fill="#dc2626">M</text>
+                        </svg>
+                        <h4 class="font-extrabold text-emerald-800 text-base mb-1">Медіана</h4>
+                        <p class="text-xs leading-relaxed">Відрізок, що сполучає вершину трикутника із <strong>серединою</strong> протилежної сторони (AM = MC).</p>
+                    </div>
+
+                    <!-- Бісектриса -->
+                    <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 flex flex-col items-center text-center">
+                        <svg viewBox="0 0 140 110" class="w-32 h-24 mb-2">
+                            <polygon points="60,12 18,95 122,95" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/>
+                            <line x1="60" y1="12" x2="75" y2="95" stroke="#dc2626" stroke-width="2.5"/>
+                            <!-- Дуги рівних кутів -->
+                            <path d="M 52,27 A 18,18 0 0,0 63,30" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+                            <path d="M 63,30 A 18,18 0 0,0 71,26" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+                            <text x="56" y="10" font-size="11" font-weight="bold" fill="#1e293b">B</text>
+                            <text x="8" y="102" font-size="11" font-weight="bold" fill="#1e293b">A</text>
+                            <text x="125" y="102" font-size="11" font-weight="bold" fill="#1e293b">C</text>
+                            <text x="72" y="107" font-size="11" font-weight="bold" fill="#dc2626">L</text>
+                        </svg>
+                        <h4 class="font-extrabold text-indigo-800 text-base mb-1">Бісектриса</h4>
+                        <p class="text-xs leading-relaxed">Відрізок бісектриси кута, що ділить кут трикутника <strong>навпіл</strong> (∠ABL = ∠CBL).</p>
+                    </div>
+
+                    <!-- Висота -->
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 flex flex-col items-center text-center">
+                        <svg viewBox="0 0 140 110" class="w-32 h-24 mb-2">
+                            <polygon points="55,12 18,95 122,95" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+                            <line x1="55" y1="12" x2="55" y2="95" stroke="#dc2626" stroke-width="2.5"/>
+                            <!-- Прямий кут -->
+                            <polyline points="55,85 65,85 65,95" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+                            <text x="51" y="10" font-size="11" font-weight="bold" fill="#1e293b">B</text>
+                            <text x="8" y="102" font-size="11" font-weight="bold" fill="#1e293b">A</text>
+                            <text x="125" y="102" font-size="11" font-weight="bold" fill="#1e293b">C</text>
+                            <text x="51" y="107" font-size="11" font-weight="bold" fill="#dc2626">H</text>
+                        </svg>
+                        <h4 class="font-extrabold text-amber-800 text-base mb-1">Висота</h4>
+                        <p class="text-xs leading-relaxed"><strong>Перпендикуляр</strong>, опущений із вершини на пряму, що містить протилежну сторону (∠BHC = 90°).</p>
+                    </div>
+                </div>
+
+                <!-- Рівнобедрений трикутник -->
+                <div class="bg-purple-50 border border-purple-200 rounded-2xl p-5">
+                    <h4 class="font-extrabold text-purple-900 text-base mb-2 flex items-center gap-2">
+                        <span>🔺</span> Властивості рівнобедреного трикутника (AB = BC):
+                    </h4>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex items-start gap-2">
+                            <span class="text-purple-600 font-bold">1.</span>
+                            <span><strong>Бічні сторони рівні:</strong> AB = BC, а третя сторона AC називається <strong>основою</strong>. Периметр: <strong>P = 2·AB + AC</strong>.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-purple-600 font-bold">2.</span>
+                            <span><strong>Кути при основі рівні:</strong> ∠A = ∠C. Сума всіх кутів трикутника завжди дорівнює <strong>180°</strong>.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-purple-600 font-bold">3.</span>
+                            <span><strong>Головна властивість (3 в 1):</strong> Бісектриса, медіана і висота, проведені <strong>до основи</strong>, збігаються (це один і той самий відрізок).</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Футер модалки -->
+            <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button onclick="toggleCheatsheet(false)" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition cursor-pointer">
+                    Зрозуміло, повернутись до завдань
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // БАЗА З 15 ЗАВДАНЬ (7 КЛАС, СЕРЕДНІЙ РІВЕНЬ)
+        // ==========================================
+        const questions = [
+            // 1. Вибір однієї відповіді + SVG
+            {
+                id: 1,
+                type: 'single',
+                topic: 'Медіана, бісектриса, висота',
+                question: 'Уважно розглянь креслення трикутника ABC. Чим є відрізок BK на цьому малюнку?',
+                svg: `
+                    <svg viewBox="0 0 260 180" class="w-full max-w-[260px] h-auto">
+                        <polygon points="115,25 35,150 225,150" fill="#eef2ff" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round"/>
+                        <line x1="115" y1="25" x2="130" y2="150" stroke="#e11d48" stroke-width="3"/>
+                        <!-- Позначки рівних відрізків AK = KC -->
+                        <line x1="80" y1="143" x2="85" y2="157" stroke="#059669" stroke-width="2.5"/>
+                        <line x1="175" y1="143" x2="180" y2="157" stroke="#059669" stroke-width="2.5"/>
+                        <!-- Вершини -->
+                        <circle cx="115" cy="25" r="3.5" fill="#1e293b"/>
+                        <circle cx="35" cy="150" r="3.5" fill="#1e293b"/>
+                        <circle cx="225" cy="150" r="3.5" fill="#1e293b"/>
+                        <circle cx="130" cy="150" r="3.5" fill="#e11d48"/>
+                        <text x="110" y="16" font-size="15" font-weight="800" fill="#1e293b">B</text>
+                        <text x="18" y="156" font-size="15" font-weight="800" fill="#1e293b">A</text>
+                        <text x="232" y="156" font-size="15" font-weight="800" fill="#1e293b">C</text>
+                        <text x="125" y="170" font-size="15" font-weight="800" fill="#e11d48">K</text>
+                    </svg>
+                `,
+                options: [
+                    'Медіаною трикутника ABC',
+                    'Бісектрисою трикутника ABC',
+                    'Висотою трикутника ABC',
+                    'Середньою лінією трикутника'
+                ],
+                correct: 0,
+                explanation: 'На малюнку однаковими штрихами показано, що AK = KC, тобто точка K ділить сторону AC навпіл. Відрізок, який сполучає вершину трикутника із серединою протилежної сторони, називається медіаною.'
+            },
+
+            // 2. Встановлення відповідності (об'єднання пар)
+            {
+                id: 2,
+                type: 'match',
+                topic: 'Основні означення',
+                question: 'Об’єднай кожне геометричне поняття зліва з його правильним визначенням справа:',
+                pairs: [
+                    { left: 'Медіана трикутника', right: 'Сполучає вершину із серединою протилежної сторони' },
+                    { left: 'Бісектриса трикутника', right: 'Ділить кут трикутника на два рівні кути' },
+                    { left: 'Висота трикутника', right: 'Перпендикуляр, проведений із вершини до протилежної сторони' },
+                    { left: 'Основа рівнобедреного △', right: 'Сторона, до якої прилягають два рівні кути' }
+                ],
+                explanation: 'Чудово! Медіана ділить сторону навпіл, бісектриса — кут навпіл, висота утворює кут 90°, а основа рівнобедреного трикутника розташована навпроти вершини між рівними бічними сторонами.'
+            },
+
+            // 3. Числове введення + SVG
+            {
+                id: 3,
+                type: 'number',
+                topic: 'Периметр рівнобедреного трикутника',
+                question: 'У рівнобедреному трикутнику ABC (AB = BC) периметр дорівнює 32 см, а основа AC = 12 см. Знайди довжину бічної сторони AB (у см).',
+                unit: 'см',
+                svg: `
+                    <svg viewBox="0 0 260 185" class="w-full max-w-[260px] h-auto">
+                        <polygon points="130,22 45,150 215,150" fill="#f3e8ff" stroke="#7c3aed" stroke-width="3" stroke-linejoin="round"/>
+                        <!-- Штрихи рівних сторін AB = BC -->
+                        <line x1="80" y1="82" x2="92" y2="90" stroke="#7c3aed" stroke-width="2.5"/>
+                        <line x1="180" y1="82" x2="168" y2="90" stroke="#7c3aed" stroke-width="2.5"/>
+                        <text x="125" y="15" font-size="15" font-weight="800" fill="#1e293b">B</text>
+                        <text x="28" y="156" font-size="15" font-weight="800" fill="#1e293b">A</text>
+                        <text x="222" y="156" font-size="15" font-weight="800" fill="#1e293b">C</text>
+                        <text x="108" y="170" font-size="14" font-weight="700" fill="#059669">12 см</text>
+                        <text x="52" y="78" font-size="14" font-weight="800" fill="#e11d48">?</text>
+                    </svg>
+                `,
+                correct: 10,
+                explanation: 'Периметр трикутника — це сума всіх його сторін: P = AB + BC + AC. Оскільки трикутник рівнобедрений (AB = BC), маємо: 2 · AB + 12 = 32 ⇒ 2 · AB = 20 ⇒ AB = 10 см.'
+            },
+
+            // 4. Вибір однієї відповіді + SVG
+            {
+                id: 4,
+                type: 'single',
+                topic: 'Бісектриса трикутника',
+                question: 'Бісектриса BD проведена до основи AC рівнобедреного трикутника ABC. Відомо, що ∠ABD = 35°. Чому дорівнює кут ABC?',
+                svg: `
+                    <svg viewBox="0 0 260 185" class="w-full max-w-[260px] h-auto">
+                        <polygon points="130,22 40,150 220,150" fill="#eef2ff" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round"/>
+                        <line x1="130" y1="22" x2="130" y2="150" stroke="#e11d48" stroke-width="2.5"/>
+                        <!-- Дуги кутів -->
+                        <path d="M 114,45 A 28,28 0 0,0 130,50" fill="none" stroke="#e11d48" stroke-width="2"/>
+                        <path d="M 130,50 A 28,28 0 0,0 146,45" fill="none" stroke="#e11d48" stroke-width="2"/>
+                        <text x="95" y="66" font-size="13" font-weight="800" fill="#e11d48">35°</text>
+                        <text x="125" y="15" font-size="15" font-weight="800" fill="#1e293b">B</text>
+                        <text x="23" y="156" font-size="15" font-weight="800" fill="#1e293b">A</text>
+                        <text x="226" y="156" font-size="15" font-weight="800" fill="#1e293b">C</text>
+                        <text x="125" y="170" font-size="15" font-weight="800" fill="#e11d48">D</text>
+                    </svg>
+                `,
+                options: [
+                    '35°',
+                    '70°',
+                    '55°',
+                    '110°'
+                ],
+                correct: 1,
+                explanation: 'Бісектриса BD ділить кут ABC на два рівні кути: ∠ABD = ∠CBD = 35°. Отже, весь кут ∠ABC = 35° + 35° = 70°.'
+            },
+
+            // 5. Мультивибір
+            {
+                id: 5,
+                type: 'multi',
+                topic: 'Властивості рівнобедреного трикутника',
+                question: 'Обери ВСІ правильні твердження про рівнобедрений трикутник:',
+                options: [
+                    'Кути при основі рівнобедреного трикутника рівні',
+                    'Бісектриса, проведена до основи, є також медіаною і висотою',
+                    'Усі кути рівнобедреного трикутника завжди гострі',
+                    'Будь-яка висота рівнобедреного трикутника є його медіаною'
+                ],
+                correct: [0, 1],
+                explanation: 'Правильні лише перші два твердження! Кут при вершині рівнобедреного трикутника може бути і прямим, і тупим (наприклад, 100°). А властивість «3 в 1» виконується лише для відрізка, проведеного до основи (а не до бічної сторони).'
+            },
+
+            // 6. Числове введення + SVG
+            {
+                id: 6,
+                type: 'number',
+                topic: 'Кути рівнобедреного трикутника',
+                question: 'У рівнобедреному трикутнику кут при основі дорівнює 52°. Знайди градусну міру кута при вершині цього трикутника.',
+                unit: '°',
+                svg: `
+                    <svg viewBox="0 0 260 185" class="w-full max-w-[260px] h-auto">
+                        <polygon points="130,22 40,150 220,150" fill="#fef3c7" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+                        <line x1="78" y1="82" x2="90" y2="90" stroke="#d97706" stroke-width="2.5"/>
+                        <line x1="182" y1="82" x2="170" y2="90" stroke="#d97706" stroke-width="2.5"/>
+                        <!-- Дуги при основі -->
+                        <path d="M 65,150 A 25,25 0 0,0 55,129" fill="none" stroke="#059669" stroke-width="2.2"/>
+                        <path d="M 195,150 A 25,25 0 0,1 205,129" fill="none" stroke="#059669" stroke-width="2.2"/>
+                        <text x="66" y="140" font-size="13" font-weight="800" fill="#059669">52°</text>
+                        <text x="125" y="55" font-size="15" font-weight="800" fill="#e11d48">?</text>
+                    </svg>
+                `,
+                correct: 76,
+                explanation: 'У рівнобедреному трикутнику кути при основі рівні, отже обидва кути при основі по 52°. Сума всіх кутів трикутника 180°. Тому кут при вершині дорівнює: 180° − (52° + 52°) = 180° − 104° = 76°.'
+            },
+
+            // 7. Встановлення відповідності (пари)
+            {
+                id: 7,
+                type: 'match',
+                topic: 'Елементи та обчислення',
+                question: 'Поєднай кожну умову задачі зліва з правильною відповіддю справа:',
+                pairs: [
+                    { left: 'Медіана ділить сторону 18 см на відрізки по...', right: '9 см' },
+                    { left: 'Бісектриса кута 84° утворює два кути по...', right: '42°' },
+                    { left: 'Висота утворює зі стороною трикутника кут...', right: '90°' },
+                    { left: 'Периметр рівностороннього △ зі стороною 7 см', right: '21 см' }
+                ],
+                explanation: 'Медіана ділить сторону навпіл: 18 : 2 = 9 см. Бісектриса ділить кут навпіл: 84° : 2 = 42°. Висота — це перпендикуляр (90°). У рівностороннього трикутника всі 3 сторони рівні: 7 · 3 = 21 см.'
+            },
+
+            // 8. Вибір однієї відповіді + SVG
+            {
+                id: 8,
+                type: 'single',
+                topic: 'Медіана та периметр',
+                question: 'У трикутнику ABC проведено медіану BM. Відомо, що AM = 6,5 см, AB = 10 см, BC = 12 см. Знайди периметр трикутника ABC.',
+                svg: `
+                    <svg viewBox="0 0 260 185" class="w-full max-w-[260px] h-auto">
+                        <polygon points="105,24 30,150 230,150" fill="#ecfdf5" stroke="#059669" stroke-width="3" stroke-linejoin="round"/>
+                        <line x1="105" y1="24" x2="130" y2="150" stroke="#e11d48" stroke-width="2.5"/>
+                        <line x1="78" y1="144" x2="82" y2="156" stroke="#059669" stroke-width="2"/>
+                        <line x1="178" y1="144" x2="182" y2="156" stroke="#059669" stroke-width="2"/>
+                        <text x="100" y="16" font-size="15" font-weight="800" fill="#1e293b">B</text>
+                        <text x="15" y="156" font-size="15" font-weight="800" fill="#1e293b">A</text>
+                        <text x="235" y="156" font-size="15" font-weight="800" fill="#1e293b">C</text>
+                        <text x="125" y="170" font-size="15" font-weight="800" fill="#e11d48">M</text>
+                        <text x="38" y="82" font-size="13" font-weight="700" fill="#1e293b">10 см</text>
+                        <text x="176" y="82" font-size="13" font-weight="700" fill="#1e293b">12 см</text>
+                        <text x="62" y="140" font-size="12" font-weight="800" fill="#059669">6,5 см</text>
+                    </svg>
+                `,
+                options: [
+                    '28,5 см',
+                    '35 см',
+                    '33 см',
+                    '31,5 см'
+                ],
+                correct: 1,
+                explanation: 'Оскільки BM — медіана, точка M ділить сторону AC навпіл, тож AC = 2 · AM = 2 · 6,5 = 13 см. Тепер знайдемо периметр: P = AB + BC + AC = 10 + 12 + 13 = 35 см.'
+            },
+
+            // 9. Числове введення + SVG
+            {
+                id: 9,
+                type: 'number',
+                topic: 'Висота рівнобедреного трикутника',
+                question: 'У рівнобедреному трикутнику ABC (AB = BC) проведено висоту BH до основи AC. Відомо, що ∠A = 40°. Знайди кут ABH (у градусах).',
+                unit: '°',
+                svg: `
+                    <svg viewBox="0 0 260 185" class="w-full max-w-[260px] h-auto">
+                        <polygon points="130,22 35,150 225,150" fill="#eef2ff" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round"/>
+                        <line x1="130" y1="22" x2="130" y2="150" stroke="#e11d48" stroke-width="2.5"/>
+                        <!-- Прямий кут -->
+                        <polyline points="118,150 118,138 130,138" fill="none" stroke="#e11d48" stroke-width="2"/>
+                        <text x="64" y="140" font-size="13" font-weight="800" fill="#059669">40°</text>
+                        <text x="112" y="65" font-size="14" font-weight="800" fill="#e11d48">?</text>
+                        <text x="125" y="15" font-size="15" font-weight="800" fill="#1e293b">B</text>
+                        <text x="18" y="156" font-size="15" font-weight="800" fill="#1e293b">A</text>
+                        <text x="231" y="156" font-size="15" font-weight="800" fill="#1e293b">C</text>
+                        <text x="125" y="170" font-size="15" font-weight="800" fill="#e11d48">H</text>
+                    </svg>
+                `,
+                correct: 50,
+                explanation: 'Розглянемо прямокутний трикутник ABH, у якому ∠AHB = 90° (оскільки BH — висота). Сума гострих кутів прямокутного трикутника дорівнює 90°, тому ∠ABH = 90° − 40° = 50°.'
+            },
+
+            // 10. Вибір однієї відповіді
+            {
+                id: 10,
+                type: 'single',
+                topic: 'Властивості висот трикутника',
+                question: 'Скільки висот можна провести у будь-якому трикутнику і в скількох точках перетинаються прямі, що містять ці висоти?',
+                options: [
+                    '3 висоти; їхні прямі перетинаються в одній точці',
+                    '1 висоту; точки перетину немає',
+                    '3 висоти; вони перетинаються у трьох різних точках',
+                    '2 висоти; вони завжди паралельні'
+                ],
+                correct: 0,
+                explanation: 'Трикутник має 3 вершини, тому з кожної вершини можна провести по одній висоті — разом 3 висоти. Важлива теорема геометрії стверджує: у будь-якому трикутнику три висоти (або їхні продовження) перетинаються в одній точці!'
+            },
+
+            // 11. Числове введення + SVG
+            {
+                id: 11,
+                type: 'number',
+                topic: 'Рівняння в задачах на периметр',
+                question: 'Периметр рівнобедреного трикутника дорівнює 40 см, а його бічна сторона на 5 см більша за основу. Знайди довжину основи трикутника (у см).',
+                unit: 'см',
+                svg: `
+                    <svg viewBox="0 0 260 185" class="w-full max-w-[260px] h-auto">
+                        <polygon points="130,22 45,150 215,150" fill="#fdf2f8" stroke="#db2777" stroke-width="3" stroke-linejoin="round"/>
+                        <text x="48" y="82" font-size="13" font-weight="800" fill="#db2777">x + 5</text>
+                        <text x="176" y="82" font-size="13" font-weight="800" fill="#db2777">x + 5</text>
+                        <text x="125" y="170" font-size="14" font-weight="800" fill="#059669">x = ?</text>
+                    </svg>
+                `,
+                correct: 10,
+                explanation: 'Нехай основа дорівнює x см, тоді кожна бічна сторона дорівнює (x + 5) см. Складемо рівняння периметра: x + (x + 5) + (x + 5) = 40 ⇒ 3x + 10 = 40 ⇒ 3x = 30 ⇒ x = 10 см.'
+            },
+
+            // 12. Встановлення відповідності (пари)
+            {
+                id: 12,
+                type: 'match',
+                topic: 'Чудові точки трикутника',
+                question: 'Об’єднай кожен елемент або точку трикутника з відповідною особливістю:',
+                pairs: [
+                    { left: 'Точка перетину медіан', right: 'Центр ваги (центроїд) трикутника' },
+                    { left: 'Висота, проведена до основи рівнобедреного △', right: 'Є віссю симетрії цього трикутника' },
+                    { left: 'Висота тупокутного трикутника (з гострого кута)', right: 'Падає на продовження сторони поза трикутником' },
+                    { left: 'У рівносторонньому трикутнику...', right: 'Усі медіани, бісектриси й висоти рівні між собою' }
+                ],
+                explanation: 'Точка перетину медіан завжди лежить усередині трикутника і є його центром ваги. У тупокутному трикутнику дві висоти падають на продовження сторін зовні. У рівностороннього трикутника всі елементи симетричні й рівні.'
+            },
+
+            // 13. Вибір однієї відповіді + SVG
+            {
+                id: 13,
+                type: 'single',
+                topic: 'Кути при основі та суміжний кут',
+                question: 'У рівнобедреному трикутнику кут при вершині дорівнює 104°. Знайди величину зовнішнього (суміжного) кута при основі цього трикутника.',
+                svg: `
+                    <svg viewBox="0 0 280 180" class="w-full max-w-[280px] h-auto">
+                        <polygon points="120,45 35,145 205,145" fill="#fef3c7" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+                        <!-- Продовження основи вправо -->
+                        <line x1="205" y1="145" x2="265" y2="145" stroke="#e11d48" stroke-width="3"/>
+                        <!-- Дуга зовнішнього кута -->
+                        <path d="M 190,127 A 24,24 0 0,1 229,145" fill="none" stroke="#e11d48" stroke-width="2.5"/>
+                        <text x="105" y="76" font-size="13" font-weight="800" fill="#d97706">104°</text>
+                        <text x="225" y="132" font-size="15" font-weight="800" fill="#e11d48">?</text>
+                    </svg>
+                `,
+                options: [
+                    '38°',
+                    '76°',
+                    '142°',
+                    '128°'
+                ],
+                correct: 2,
+                explanation: 'Спочатку знайдемо внутрішній кут при основі: (180° − 104°) : 2 = 76° : 2 = 38°. Зовнішній кут є суміжним із внутрішнім кутом при основі, тому їх сума 180°: 180° − 38° = 142°.'
+            },
+
+            // 14. Мультивибір
+            {
+                id: 14,
+                type: 'multi',
+                topic: 'Збіг елементів трикутника',
+                question: 'Обери ВСІ випадки, коли відрізок у трикутнику точно збігається з іншими його елементами:',
+                options: [
+                    'Висота рівностороннього трикутника є також його медіаною і бісектрисою',
+                    'Медіана, проведена до основи рівнобедреного трикутника, є його бісектрисою',
+                    'Будь-яка бісектриса прямокутного трикутника є його висотою',
+                    'Висота, проведена до бічної сторони рівнобедреного трикутника, завжди ділить її навпіл'
+                ],
+                correct: [0, 1],
+                explanation: 'У рівносторонньому трикутнику будь-яка сторона може вважатися основою, тому кожна висота збігається з медіаною та бісектрисою. У рівнобедреному трикутнику це правило діє тільки для відрізка, проведеного до основи (а не до бічної сторони).'
+            },
+
+            // 15. Числове введення + SVG (Підвищена цікавість)
+            {
+                id: 15,
+                type: 'number',
+                topic: 'Периметр і медіана рівнобедреного трикутника',
+                question: 'У рівнобедреному трикутнику ABC з основою AC проведено медіану BM. Периметр трикутника ABC дорівнює 36 см, а периметр трикутника ABM дорівнює 24 см. Знайди довжину медіани BM (у см).',
+                unit: 'см',
+                svg: `
+                    <svg viewBox="0 0 260 185" class="w-full max-w-[260px] h-auto">
+                        <polygon points="130,22 35,150 225,150" fill="#eef2ff" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round"/>
+                        <polygon points="130,22 35,150 130,150" fill="#c7d2fe" fill-opacity="0.55"/>
+                        <line x1="130" y1="22" x2="130" y2="150" stroke="#e11d48" stroke-width="3.2"/>
+                        <text x="125" y="15" font-size="15" font-weight="800" fill="#1e293b">B</text>
+                        <text x="18" y="156" font-size="15" font-weight="800" fill="#1e293b">A</text>
+                        <text x="231" y="156" font-size="15" font-weight="800" fill="#1e293b">C</text>
+                        <text x="125" y="170" font-size="15" font-weight="800" fill="#e11d48">M</text>
+                        <text x="137" y="92" font-size="14" font-weight="800" fill="#e11d48">BM = ?</text>
+                    </svg>
+                `,
+                correct: 6,
+                explanation: 'Периметр △ABC дорівнює 2·AB + 2·AM = 36 см, звідси половина цього периметра: AB + AM = 18 см. Периметр △ABM складається з (AB + AM) + BM = 24 см. Підставимо 18: 18 + BM = 24 ⇒ BM = 6 см!'
+            }
+        ];
+
+        // ==========================================
+        // СТАН ДОДАТКУ
+        // ==========================================
+        let currentIdx = 0;
+        let score = 0;
+        let answered = false;
+        let resultsLog = []; // зберігає { topic, isCorrect }
+
+        // Стан для поточного завдання
+        let selectedSingle = null;
+        let selectedMulti = new Set();
+        let matchState = {
+            selectedLeft: null,
+            pairsDone: {}, // leftIdx -> rightIdx
+            shuffledRight: []
+        };
+
+        // Кольори для з'єднаних пар
+        const pairColors = [
+            { bg: 'bg-indigo-100', border: 'border-indigo-500', text: 'text-indigo-900', badge: 'bg-indigo-600' },
+            { bg: 'bg-emerald-100', border: 'border-emerald-500', text: 'text-emerald-900', badge: 'bg-emerald-600' },
+            { bg: 'bg-amber-100', border: 'border-amber-500', text: 'text-amber-900', badge: 'bg-amber-600' },
+            { bg: 'bg-pink-100', border: 'border-pink-500', text: 'text-pink-900', badge: 'bg-pink-600' }
+        ];
+
+        // ==========================================
+        // ФУНКЦІЇ НАВІГАЦІЇ ТА ІНТЕРФЕЙСУ
+        // ==========================================
+        function toggleCheatsheet(show) {
+            const modal = document.getElementById('cheatsheet-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function startQuiz() {
+            currentIdx = 0;
+            score = 0;
+            resultsLog = [];
+            updateScoreUI();
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('progress-wrapper').classList.remove('hidden');
+
+            renderQuestion();
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        function updateScoreUI() {
+            document.getElementById('score-display').textContent = score;
+        }
+
+        function updateProgressUI() {
+            const total = questions.length;
+            const currentNum = currentIdx + 1;
+            const percent = Math.round((currentIdx / total) * 100);
+            document.getElementById('question-counter-text').textContent = `Завдання ${currentNum} з ${total}`;
+            document.getElementById('progress-percent').textContent = `${percent}%`;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+        }
+
+        // ==========================================
+        // РЕНДЕРИНГ ЗАВДАННЯ
+        // ==========================================
+        function renderQuestion() {
+            answered = false;
+            selectedSingle = null;
+            selectedMulti.clear();
+            updateProgressUI();
+
+            const q = questions[currentIdx];
+
+            // Ховаємо попередній фідбек
+            const fbBox = document.getElementById('feedback-box');
+            fbBox.classList.add('hidden');
+            fbBox.className = 'hidden mt-6 rounded-2xl p-4 sm:p-5 border-2 transition-all';
+
+            const checkBtn = document.getElementById('check-btn');
+            checkBtn.classList.add('hidden');
+            checkBtn.disabled = false;
+
+            // Встановлюємо бейджі
+            const typeNames = {
+                'single': '🎯 Вибір однієї відповіді',
+                'multi': '☑️ Кілька правильних відповідей',
+                'number': '🔢 Числова задача',
+                'match': '🔗 Встановити відповідність'
+            };
+            document.getElementById('q-type-badge').textContent = typeNames[q.type] || 'Завдання';
+            document.getElementById('q-topic-badge').textContent = q.topic;
+            document.getElementById('q-text').textContent = `${currentIdx + 1}. ${q.question}`;
+
+            // Налаштування макета (з SVG або без)
+            const svgContainer = document.getElementById('svg-container');
+            const qLayout = document.getElementById('q-layout');
+
+            if (q.svg) {
+                svgContainer.innerHTML = q.svg;
+                svgContainer.classList.remove('hidden');
+                qLayout.className = 'grid grid-cols-1 md:grid-cols-12 gap-6 items-center';
+                svgContainer.className = 'md:col-span-5 flex justify-center items-center bg-slate-50 border-2 border-slate-200/80 rounded-2xl p-4 shadow-inner';
+                document.getElementById('interaction-area').className = 'md:col-span-7 w-full';
+            } else {
+                svgContainer.classList.add('hidden');
+                qLayout.className = 'grid grid-cols-1 gap-6 items-center';
+                document.getElementById('interaction-area').className = 'w-full';
+            }
+
+            const area = document.getElementById('interaction-area');
+            area.innerHTML = '';
+
+            // 1. Одиночний вибір
+            if (q.type === 'single') {
+                const letters = ['А', 'Б', 'В', 'Г'];
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 gap-3';
+
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 flex items-center gap-3.5 cursor-pointer';
+                    btn.dataset.idx = idx;
+                    btn.innerHTML = `
+                        <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm flex items-center justify-center flex-shrink-0 letter-badge">${letters[idx]}</span>
+                        <span class="font-semibold text-slate-800 text-sm sm:text-base">${opt}</span>
+                    `;
+                    btn.onclick = () => handleSingleChoice(idx);
+                    grid.appendChild(btn);
+                });
+                area.appendChild(grid);
+            }
+
+            // 2. Мультивибір
+            else if (q.type === 'multi') {
+                const hint = document.createElement('p');
+                hint.className = 'text-xs font-bold text-indigo-600 uppercase tracking-wide mb-3';
+                hint.textContent = 'Познач усі правильні варіанти та натисни «Перевірити»:';
+                area.appendChild(hint);
+
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 gap-3';
+
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 flex items-center gap-3.5 cursor-pointer';
+                    btn.dataset.idx = idx;
+                    btn.innerHTML = `
+                        <span class="w-6 h-6 rounded-lg border-2 border-slate-300 flex items-center justify-center flex-shrink-0 check-box text-white font-bold text-xs transition"></span>
+                        <span class="font-semibold text-slate-800 text-sm sm:text-base">${opt}</span>
+                    `;
+                    btn.onclick = () => toggleMultiChoice(idx, btn);
+                    grid.appendChild(btn);
+                });
+                area.appendChild(grid);
+
+                checkBtn.classList.remove('hidden');
+                checkBtn.disabled = true;
+            }
+
+            // 3. Числове введення
+            else if (q.type === 'number') {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'bg-slate-50 border-2 border-slate-200 rounded-2xl p-5';
+                wrapper.innerHTML = `
+                    <label for="num-input" class="block text-sm font-bold text-slate-700 mb-2">Впиши числову відповідь:</label>
+                    <div class="flex items-center gap-3">
+                        <input id="num-input" type="number" step="any" placeholder="Введи число..." 
+                            class="w-full max-w-[200px] px-4 py-3 text-xl font-extrabold text-slate-900 bg-white border-2 border-indigo-300 rounded-xl focus:outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 transition"
+                            oninput="onNumberInput(this)"
+                            onkeydown="if(event.key==='Enter' && !document.getElementById('check-btn').disabled) checkCurrentAnswer()"
+                        />
+                        <span class="text-lg font-extrabold text-slate-600">${q.unit || ''}</span>
+                    </div>
+                `;
+                area.appendChild(wrapper);
+
+                setTimeout(() => {
+                    const inp = document.getElementById('num-input');
+                    if (inp) inp.focus();
+                }, 100);
+
+                checkBtn.classList.remove('hidden');
+                checkBtn.disabled = true;
+            }
+
+            // 4. Встановлення відповідності (пари)
+            else if (q.type === 'match') {
+                // Перемішуємо праві варіанти
+                const rightItems = q.pairs.map((p, idx) => ({ text: p.right, origIdx: idx }));
+                for (let i = rightItems.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [rightItems[i], rightItems[j]] = [rightItems[j], rightItems[i]];
+                }
+
+                matchState = {
+                    selectedLeft: null,
+                    pairsDone: {},
+                    shuffledRight: rightItems
+                };
+
+                const hint = document.createElement('p');
+                hint.className = 'text-xs sm:text-sm font-semibold text-slate-600 mb-3 bg-indigo-50/70 p-2.5 rounded-xl border border-indigo-100';
+                hint.innerHTML = '💡 <strong>Як об’єднати:</strong> натисни спочатку на елемент у <strong>лівій</strong> колонці, а потім на відповідний йому у <strong>правій</strong>.';
+                area.appendChild(hint);
+
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+
+                // Ліва колонка
+                const leftCol = document.createElement('div');
+                leftCol.className = 'space-y-2.5';
+                leftCol.id = 'match-left-col';
+
+                q.pairs.forEach((p, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'match-item w-full text-left p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 font-bold text-slate-800 text-xs sm:text-sm flex items-center justify-between gap-2 cursor-pointer';
+                    btn.dataset.leftIdx = idx;
+                    btn.innerHTML = `
+                        <span>${p.left}</span>
+                        <span class="pair-badge hidden w-6 h-6 rounded-full text-white text-xs font-extrabold flex items-center justify-center flex-shrink-0"></span>
+                    `;
+                    btn.onclick = () => selectMatchLeft(idx);
+                    leftCol.appendChild(btn);
+                });
+
+                // Права колонка
+                const rightCol = document.createElement('div');
+                rightCol.className = 'space-y-2.5';
+                rightCol.id = 'match-right-col';
+
+                rightItems.forEach((item, visualIdx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'match-item w-full text-left p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50/80 hover:border-indigo-400 font-semibold text-slate-700 text-xs sm:text-sm flex items-center justify-between gap-2 cursor-pointer';
+                    btn.dataset.rightVisualIdx = visualIdx;
+                    btn.innerHTML = `
+                        <span class="pair-badge hidden w-6 h-6 rounded-full text-white text-xs font-extrabold flex items-center justify-center flex-shrink-0"></span>
+                        <span class="flex-grow">${item.text}</span>
+                    `;
+                    btn.onclick = () => selectMatchRight(visualIdx);
+                    rightCol.appendChild(btn);
+                });
+
+                grid.appendChild(leftCol);
+                grid.appendChild(rightCol);
+                area.appendChild(grid);
+
+                checkBtn.classList.remove('hidden');
+                checkBtn.disabled = true;
+            }
+        }
+
+        // ==========================================
+        // ОБРОБНИКИ ВЗАЄМОДІЇ
+        // ==========================================
+        function handleSingleChoice(idx) {
+            if (answered) return;
+            selectedSingle = idx;
+            checkCurrentAnswer();
+        }
+
+        function toggleMultiChoice(idx, btn) {
+            if (answered) return;
+            const box = btn.querySelector('.check-box');
+            if (selectedMulti.has(idx)) {
+                selectedMulti.delete(idx);
+                btn.classList.remove('border-indigo-500', 'bg-indigo-50/60');
+                btn.classList.add('border-slate-200', 'bg-white');
+                box.classList.remove('bg-indigo-600', 'border-indigo-600');
+                box.textContent = '';
+            } else {
+                selectedMulti.add(idx);
+                btn.classList.remove('border-slate-200', 'bg-white');
+                btn.classList.add('border-indigo-500', 'bg-indigo-50/60');
+                box.classList.add('bg-indigo-600', 'border-indigo-600');
+                box.textContent = '✓';
+            }
+            document.getElementById('check-btn').disabled = selectedMulti.size === 0;
+        }
+
+        function onNumberInput(inp) {
+            if (answered) return;
+            document.getElementById('check-btn').disabled = inp.value.trim() === '';
+        }
+
+        // Логіка пар
+        function selectMatchLeft(leftIdx) {
+            if (answered) return;
+            // Якщо ця ліва картка вже була з'єднана, роз'єднуємо її
+            if (matchState.pairsDone.hasOwnProperty(leftIdx)) {
+                delete matchState.pairsDone[leftIdx];
+            }
+            matchState.selectedLeft = (matchState.selectedLeft === leftIdx) ? null : leftIdx;
+            renderMatchUI();
+        }
+
+        function selectMatchRight(rightVisualIdx) {
+            if (answered) return;
+            if (matchState.selectedLeft === null) {
+                // Якщо користувач спершу натиснув справа, підсвітимо підказку
+                return;
+            }
+            // Видаляємо попередній зв'язок із цим правим елементом, якщо він був
+            for (const [lKey, rVal] of Object.entries(matchState.pairsDone)) {
+                if (rVal === rightVisualIdx) {
+                    delete matchState.pairsDone[lKey];
+                }
+            }
+            matchState.pairsDone[matchState.selectedLeft] = rightVisualIdx;
+            matchState.selectedLeft = null;
+            renderMatchUI();
+        }
+
+        function renderMatchUI() {
+            const leftBtns = document.querySelectorAll('#match-left-col button');
+            const rightBtns = document.querySelectorAll('#match-right-col button');
+
+            // Скидаємо стилі
+            leftBtns.forEach(btn => {
+                const lIdx = parseInt(btn.dataset.leftIdx);
+                const badge = btn.querySelector('.pair-badge');
+                btn.className = 'match-item w-full text-left p-3.5 rounded-xl border-2 font-bold text-xs sm:text-sm flex items-center justify-between gap-2 cursor-pointer ';
+                badge.classList.add('hidden');
+
+                if (matchState.selectedLeft === lIdx) {
+                    btn.className += 'border-indigo-600 bg-indigo-50 text-indigo-900 ring-2 ring-indigo-300';
+                } else if (matchState.pairsDone.hasOwnProperty(lIdx)) {
+                    const color = pairColors[lIdx % pairColors.length];
+                    btn.className += `${color.border} ${color.bg} ${color.text}`;
+                    badge.classList.remove('hidden');
+                    badge.className = `pair-badge w-6 h-6 rounded-full text-white text-xs font-extrabold flex items-center justify-center flex-shrink-0 ${color.badge}`;
+                    badge.textContent = lIdx + 1;
+                } else {
+                    btn.className += 'border-slate-200 bg-white hover:border-indigo-400 text-slate-800';
+                }
+            });
+
+            rightBtns.forEach(btn => {
+                const rVisIdx = parseInt(btn.dataset.rightVisualIdx);
+                const badge = btn.querySelector('.pair-badge');
+                btn.className = 'match-item w-full text-left p-3.5 rounded-xl border-2 font-semibold text-xs sm:text-sm flex items-center justify-between gap-2 cursor-pointer ';
+                badge.classList.add('hidden');
+
+                // Шукаємо, чи прив'язаний до якогось лівого
+                let pairedLeftIdx = null;
+                for (const [lKey, rVal] of Object.entries(matchState.pairsDone)) {
+                    if (rVal === rVisIdx) {
+                        pairedLeftIdx = parseInt(lKey);
+                        break;
+                    }
+                }
+
+                if (pairedLeftIdx !== null) {
+                    const color = pairColors[pairedLeftIdx % pairColors.length];
+                    btn.className += `${color.border} ${color.bg} ${color.text}`;
+                    badge.classList.remove('hidden');
+                    badge.className = `pair-badge w-6 h-6 rounded-full text-white text-xs font-extrabold flex items-center justify-center flex-shrink-0 ${color.badge}`;
+                    badge.textContent = pairedLeftIdx + 1;
+                } else {
+                    btn.className += 'border-slate-200 bg-slate-50/80 hover:border-indigo-400 text-slate-700';
+                }
+            });
+
+            const totalPairs = questions[currentIdx].pairs.length;
+            const doneCount = Object.keys(matchState.pairsDone).length;
+            document.getElementById('check-btn').disabled = doneCount < totalPairs;
+        }
+
+        // ==========================================
+        // ПЕРЕВІРКА ВІДПОВІДІ
+        // ==========================================
+        function checkCurrentAnswer() {
+            if (answered) return;
+            answered = true;
+
+            const q = questions[currentIdx];
+            let isCorrect = false;
+
+            document.getElementById('check-btn').classList.add('hidden');
+
+            // 1. Single
+            if (q.type === 'single') {
+                isCorrect = (selectedSingle === q.correct);
+                const btns = document.querySelectorAll('#interaction-area button');
+                btns.forEach((btn, idx) => {
+                    btn.disabled = true;
+                    const badge = btn.querySelector('.letter-badge');
+                    if (idx === q.correct) {
+                        btn.classList.remove('border-slate-200', 'bg-white');
+                        btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                        badge.classList.remove('bg-slate-100', 'text-slate-700');
+                        badge.classList.add('bg-emerald-600', 'text-white');
+                    } else if (idx === selectedSingle && !isCorrect) {
+                        btn.classList.remove('border-slate-200', 'bg-white');
+                        btn.classList.add('border-rose-500', 'bg-rose-50');
+                        badge.classList.remove('bg-slate-100', 'text-slate-700');
+                        badge.classList.add('bg-rose-600', 'text-white');
+                    }
+                });
+            }
+
+            // 2. Multi
+            else if (q.type === 'multi') {
+                const correctSet = new Set(q.correct);
+                isCorrect = (selectedMulti.size === correctSet.size) && [...selectedMulti].every(x => correctSet.has(x));
+
+                const btns = document.querySelectorAll('#interaction-area button');
+                btns.forEach((btn, idx) => {
+                    btn.disabled = true;
+                    const box = btn.querySelector('.check-box');
+                    const isRightOpt = correctSet.has(idx);
+                    const isUserPicked = selectedMulti.has(idx);
+
+                    if (isRightOpt) {
+                        btn.classList.remove('border-slate-200', 'border-indigo-500', 'bg-white', 'bg-indigo-50/60');
+                        btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                        box.classList.remove('border-slate-300', 'bg-indigo-600');
+                        box.classList.add('bg-emerald-600', 'border-emerald-600');
+                        box.textContent = '✓';
+                    } else if (isUserPicked && !isRightOpt) {
+                        btn.classList.remove('border-indigo-500', 'bg-indigo-50/60');
+                        btn.classList.add('border-rose-500', 'bg-rose-50');
+                        box.classList.remove('bg-indigo-600', 'border-indigo-600');
+                        box.classList.add('bg-rose-600', 'border-rose-600');
+                        box.textContent = '✕';
+                    }
+                });
+            }
+
+            // 3. Number
+            else if (q.type === 'number') {
+                const inp = document.getElementById('num-input');
+                inp.disabled = true;
+                const val = parseFloat(inp.value.replace(',', '.'));
+                isCorrect = Math.abs(val - q.correct) < 0.01;
+
+                if (isCorrect) {
+                    inp.classList.remove('border-indigo-300');
+                    inp.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+                } else {
+                    inp.classList.remove('border-indigo-300');
+                    inp.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+                }
+            }
+
+            // 4. Match
+            else if (q.type === 'match') {
+                let allRight = true;
+                const leftBtns = document.querySelectorAll('#match-left-col button');
+                const rightBtns = document.querySelectorAll('#match-right-col button');
+                leftBtns.forEach(b => b.disabled = true);
+                rightBtns.forEach(b => b.disabled = true);
+
+                for (let lIdx = 0; lIdx < q.pairs.length; lIdx++) {
+                    const rVisIdx = matchState.pairsDone[lIdx];
+                    const origRightIdx = matchState.shuffledRight[rVisIdx].origIdx;
+                    const lBtn = leftBtns[lIdx];
+                    const rBtn = rightBtns[rVisIdx];
+
+                    if (origRightIdx === lIdx) {
+                        lBtn.className = 'match-item w-full text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-xs sm:text-sm flex items-center justify-between gap-2';
+                        rBtn.className = 'match-item w-full text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold text-xs sm:text-sm flex items-center justify-between gap-2';
+                    } else {
+                        allRight = false;
+                        lBtn.className = 'match-item w-full text-left p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-bold text-xs sm:text-sm flex items-center justify-between gap-2';
+                        rBtn.className = 'match-item w-full text-left p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-semibold text-xs sm:text-sm flex items-center justify-between gap-2';
+                    }
+                }
+                isCorrect = allRight;
+            }
+
+            // Оновлюємо статистику
+            if (isCorrect) {
+                score++;
+                updateScoreUI();
+            }
+            resultsLog.push({ topic: q.topic, isCorrect });
+
+            // Показуємо блок пояснення
+            showFeedback(isCorrect, q);
+        }
+
+        function showFeedback(isCorrect, q) {
+            const fbBox = document.getElementById('feedback-box');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbExp = document.getElementById('feedback-explanation');
+            const nextBtn = document.getElementById('next-btn');
+
+            fbBox.classList.remove('hidden');
+
+            if (isCorrect) {
+                fbBox.className = 'mt-6 rounded-2xl p-4 sm:p-5 border-2 border-emerald-300 bg-emerald-50/90 transition-all';
+                fbIcon.textContent = '🎉';
+                fbTitle.textContent = 'Чудово! Відповідь правильна!';
+                fbTitle.className = 'font-extrabold text-base sm:text-lg mb-1 text-emerald-800';
+            } else {
+                fbBox.className = 'mt-6 rounded-2xl p-4 sm:p-5 border-2 border-rose-300 bg-rose-50/90 transition-all';
+                fbIcon.textContent = '💡';
+                let extraAnswer = '';
+                if (q.type === 'number') {
+                    extraAnswer = ` Правильна відповідь: ${q.correct} ${q.unit || ''}.`;
+                }
+                fbTitle.textContent = `Майже вийшло! Розгляньмо розв’язання:${extraAnswer}`;
+                fbTitle.className = 'font-extrabold text-base sm:text-lg mb-1 text-rose-800';
+            }
+
+            fbExp.textContent = q.explanation;
+
+            if (currentIdx === questions.length - 1) {
+                nextBtn.querySelector('span').textContent = 'Завершити та побачити оцінку';
+            } else {
+                nextBtn.querySelector('span').textContent = 'Наступне завдання';
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                renderQuestion();
+            } else {
+                showFinalResults();
+            }
+        }
+
+        // ==========================================
+        // ФІНАЛЬНИЙ ЕКРАН ТА 12-БАЛЬНА ОЦІНКА
+        // ==========================================
+        function showFinalResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('progress-bar').style.width = '100%';
+            document.getElementById('progress-percent').textContent = '100%';
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            const total = questions.length;
+            const percent = Math.round((score / total) * 100);
+            // Переведення у 12-бальну систему (мінімум 1 бал)
+            const grade12 = Math.max(1, Math.round((score / total) * 12));
+
+            document.getElementById('final-grade').textContent = grade12;
+            document.getElementById('final-correct').textContent = score;
+            document.getElementById('final-percent').textContent = `${percent}% точності`;
+            document.getElementById('final-stars').textContent = score;
+
+            let levelText = '';
+            let emoji = '🏆';
+            if (grade12 >= 10) {
+                levelText = 'Високий рівень! Ти справжній знавець геометрії!';
+                emoji = '🏆';
+            } else if (grade12 >= 7) {
+                levelText = 'Достатній рівень! Дуже добрий результат!';
+                emoji = '🌟';
+            } else if (grade12 >= 4) {
+                levelText = 'Середній рівень. Варто трохи повторити правила!';
+                emoji = '📘';
+            } else {
+                levelText = 'Початковий рівень. Відкрий шпаргалку та спробуй ще раз!';
+                emoji = '💪';
+            }
+
+            document.getElementById('grade-label').textContent = levelText.split('!')[0];
+            document.getElementById('result-subtitle').textContent = levelText;
+            document.getElementById('result-emoji').textContent = emoji;
+
+            // Аналіз тем, де були помилки
+            const weakTopics = [...new Set(resultsLog.filter(r => !r.isCorrect).map(r => r.topic))];
+            const reviewContent = document.getElementById('review-topics-content');
+
+            if (weakTopics.length === 0) {
+                reviewContent.innerHTML = `<p class="text-emerald-700 font-semibold">✅ Бездоганно! Усі 15 завдань виконано без жодної помилки. Ти впевнено володієш властивостями медіани, бісектриси, висоти та рівнобедреного трикутника!</p>`;
+            } else {
+                reviewContent.innerHTML = `
+                    <p class="text-slate-600 mb-2">Зверни увагу та повтори за допомогою <strong>Шпаргалки</strong> такі підтеми:</p>
+                    <ul class="list-disc list-inside space-y-1 text-rose-700 font-semibold">
+                        ${weakTopics.map(t => `<li>${t}</li>`).join('')}
+                    </ul>
+                `;
+            }
+
+            // Конфеті при хорошому результаті
+            if (grade12 >= 7 && typeof confetti === 'function') {
+                confetti({
+                    particleCount: 90,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
